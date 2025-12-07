@@ -1,0 +1,535 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Home - Nokri{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-bg text-white py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h1 class="text-4xl md:text-6xl font-bold mb-6">
+            Your Dream Job is Waiting
+        </h1>
+        <p class="text-xl md:text-2xl mb-8 text-gray-200">
+            Over 1 million interactions, 50,000 success stories. Make yours now.
+        </p>
+        
+        <!-- Search Form -->
+        <div class="max-w-4xl mx-auto">
+            <form method="GET" action="{% url 'jobs:job_list' %}" class="bg-white rounded-lg p-6 shadow-2xl">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <input type="text" name="search" placeholder="Search Job" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black">
+                    </div>
+                    <div>
+                        <select name="location" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black">
+                            <option value="">All Locations</option>
+                            <option value="Pakistan">Pakistan</option>
+                            <option value="USA">USA</option>
+                            <option value="India">India</option>
+                            <option value="Germany">Germany</option>
+                            <option value="UAE">UAE</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition duration-300 font-semibold">
+                            <i class="fas fa-search mr-2"></i>Search Jobs
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Most Searched Categories -->
+<section class="py-16 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Most Searched Categories</h2>
+            <p class="text-gray-600">Discover opportunities in the most popular job categories</p>
+        </div>
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <a href="{% url 'jobs:job_list' %}?category=Technology" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition duration-300 text-center group cursor-pointer">
+                <i class="fas fa-car text-4xl text-blue-600 mb-4 group-hover:scale-110 transition duration-300"></i>
+                <h3 class="font-semibold text-gray-900 group-hover:text-blue-600 transition duration-300">Automotive</h3>
+                <p class="text-sm text-gray-600">1 Opening</p>
+            </a>
+            <a href="{% url 'jobs:job_list' %}?category=Education" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition duration-300 text-center group cursor-pointer">
+                <i class="fas fa-graduation-cap text-4xl text-green-600 mb-4 group-hover:scale-110 transition duration-300"></i>
+                <h3 class="font-semibold text-gray-900 group-hover:text-green-600 transition duration-300">Education</h3>
+                <p class="text-sm text-gray-600">0 Openings</p>
+            </a>
+            <a href="{% url 'jobs:job_list' %}?category=Healthcare" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition duration-300 text-center group cursor-pointer">
+                <i class="fas fa-heartbeat text-4xl text-red-600 mb-4 group-hover:scale-110 transition duration-300"></i>
+                <h3 class="font-semibold text-gray-900 group-hover:text-red-600 transition duration-300">Health & Care</h3>
+                <p class="text-sm text-gray-600">1 Opening</p>
+            </a>
+            <a href="{% url 'jobs:job_list' %}?category=Engineering" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition duration-300 text-center group cursor-pointer">
+                <i class="fas fa-cogs text-4xl text-purple-600 mb-4 group-hover:scale-110 transition duration-300"></i>
+                <h3 class="font-semibold text-gray-900 group-hover:text-purple-600 transition duration-300">Engineering</h3>
+                <p class="text-sm text-gray-600">0 Openings</p>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Explore Categories -->
+<section class="py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Explore Categories</h2>
+            <p class="text-gray-600">Lorem ipsum dolor sit amet elit, sed do eiusmod tempor</p>
+        </div>
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {% for category in categories %}
+            <a href="{% url 'jobs:job_list' %}?category={{ category.name }}" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition duration-300 text-center group cursor-pointer">
+                <div class="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full mx-auto mb-4 flex items-center justify-center group-hover:scale-110 transition duration-300">
+                    <i class="fas fa-briefcase text-white text-xl"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2 group-hover:text-blue-600 transition duration-300">{{ category.name }}</h3>
+                <p class="text-sm text-gray-600">{{ category.jobs.count }} Openings</p>
+            </a>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-8">
+            <a href="{% url 'jobs:job_list' %}" class="inline-block bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition duration-300 font-semibold">
+                Explore More
+            </a>
+        </div>
+    </div>
+</section>
+
+
+<!-- Featured Jobs -->
+<section class="py-16 bg-gray-50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Featured Jobs</h2>
+            <p class="text-gray-600">Know your worth and find the job that qualifies your life</p>
+        </div>
+        
+        <!-- Centered Animated Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 justify-items-center">
+            {% for job in featured_jobs %}
+            <div class="bg-white w-full max-w-sm rounded-2xl shadow-md transform transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl overflow-hidden 
+                        {% if job.is_featured == 'featured' %}featured-job{% elif job.is_featured == 'urgent' %}urgent-job{% elif job.is_featured == 'private' %}private-job{% endif %}">
+                <div class="p-6">
+                    <div class="flex items-center mb-4">
+                        {% if job.company.logo %}
+                        <img src="{{ job.company.logo.url }}" alt="{{ job.company.name }}" class="w-12 h-12 rounded-lg object-cover mr-4">
+                        {% else %}
+                        <div class="w-12 h-12 bg-gray-300 rounded-lg flex items-center justify-center mr-4">
+                            <i class="fas fa-building text-gray-600"></i>
+                        </div>
+                        {% endif %}
+                        <div>
+                            <h3 class="font-semibold text-gray-900">{{ job.title }}</h3>
+                            <p class="text-sm text-gray-600">{{ job.company.name }}</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="flex items-center text-sm text-gray-600 mb-2">
+                            <i class="fas fa-map-marker-alt mr-2"></i>
+                            {{ job.location }}
+                        </div>
+                        <div class="flex items-center text-sm text-gray-600 mb-2">
+                            <i class="fas fa-briefcase mr-2"></i>
+                            {{ job.category.name }}
+                        </div>
+                        <div class="flex items-center text-sm text-gray-600">
+                            <i class="fas fa-clock mr-2"></i>
+                            {{ job.job_type.name }}
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div class="flex space-x-2">
+                            {% if job.is_featured == 'featured' %}
+                            <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">Featured</span>
+                            {% elif job.is_featured == 'urgent' %}
+                            <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded">Urgent</span>
+                            {% elif job.is_featured == 'private' %}
+                            <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">Private</span>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'jobs:job_detail' job.pk %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-300 text-sm font-medium">
+                            Apply Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-10">
+            <a href="{% url 'jobs:job_list' %}" class="inline-block bg-green-600 text-white px-8 py-3 rounded-lg hover:bg-green-700 transition duration-300 font-semibold">
+                Browse All Jobs
+            </a>
+        </div>
+    </div>
+</section>
+
+
+<!-- Call to Action -->
+<section class="py-16 gradient-bg text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class="text-3xl md:text-4xl font-bold mb-6">
+            Your Dream Jobs Are Waiting
+        </h2>
+        <p class="text-xl mb-8 text-gray-200">
+            Over 1 million interactions, 50,000 success stories. Make yours now.
+        </p>
+        <div class="space-x-4">
+            <a href="{% url 'jobs:job_list' %}" class="inline-block bg-white text-blue-600 px-8 py-3 rounded-lg hover:bg-gray-100 transition duration-300 font-semibold">
+                Search Jobs
+            </a>
+            <a href="{% url 'users:register' %}" class="inline-block bg-transparent border-2 border-white text-white px-8 py-3 rounded-lg hover:bg-white hover:text-blue-600 transition duration-300 font-semibold">
+                Apply Job Now
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Testimonials from our customers</h2>
+            <p class="text-gray-600">Lorem ipsum dolor sit amet elit, sed do eiusmod tempor</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="text-center">
+                <div class="w-20 h-20 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full mx-auto mb-4 flex items-center justify-center">
+                    <i class="fas fa-user text-white text-2xl"></i>
+                </div>
+                <p class="text-gray-600 mb-4">
+                    "Lorem ipsum dolor sit amet, magnis monter11 elit. Aenean commodo ligula eget dolor aenean massa."
+                </p>
+                <h4 class="font-semibold text-gray-900">Wyatt Ben</h4>
+                <p class="text-sm text-gray-600">Designer</p>
+            </div>
+            
+            <div class="text-center">
+                <div class="w-20 h-20 bg-gradient-to-r from-green-500 to-blue-600 rounded-full mx-auto mb-4 flex items-center justify-center">
+                    <i class="fas fa-user text-white text-2xl"></i>
+                </div>
+                <p class="text-gray-600 mb-4">
+                    "Lorem ipsum dolor sit amet, magnis monter11 elit. Aenean commodo ligula eget dolor aenean massa."
+                </p>
+                <h4 class="font-semibold text-gray-900">Kevin Hart</h4>
+                <p class="text-sm text-gray-600">Web Developer</p>
+            </div>
+            
+            <div class="text-center">
+                <div class="w-20 h-20 bg-gradient-to-r from-purple-500 to-pink-600 rounded-full mx-auto mb-4 flex items-center justify-center">
+                    <i class="fas fa-user text-white text-2xl"></i>
+                </div>
+                <p class="text-gray-600 mb-4">
+                    "Lorem ipsum dolor sit amet, magnis monter11 elit. Aenean commodo ligula eget dolor aenean massa."
+                </p>
+                <h4 class="font-semibold text-gray-900">George Harry</h4>
+                <p class="text-sm text-gray-600">Technical Engineer</p>
+            </div>
+        </div>
+        
+    </div>
+</section>
+
+{% if user.is_authenticated %}
+<div id="chat-toggle" class="fixed bottom-6 right-6 bg-blue-600 text-white px-5 py-3 rounded-full shadow-xl cursor-pointer hover:bg-blue-700 transition flex items-center gap-2 z-40">
+    <i class="fas fa-comments"></i>
+    <span>Messages</span>
+</div>
+
+<div id="chat-drawer" class="hidden fixed bottom-24 right-6 w-[420px] max-w-[95vw] bg-white rounded-3xl shadow-2xl border border-gray-100 z-50 overflow-hidden flex flex-col">
+    <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+            <p class="text-sm text-blue-100">Real-time chat</p>
+            <h3 id="chat-active-title" class="text-lg font-semibold">Messages</h3>
+        </div>
+        <button id="chat-close" class="text-white hover:text-gray-200 text-xl leading-none">&times;</button>
+    </div>
+    <div class="flex flex-1">
+        <aside class="w-36 border-r border-gray-100 bg-gray-50 overflow-y-auto">
+            <div id="chat-thread-list" class="divide-y divide-gray-100">
+                <!-- Threads injected here -->
+            </div>
+            {% if not chat_threads %}
+            <div class="p-4 text-xs text-center text-gray-500">
+                No conversations yet.
+            </div>
+            {% endif %}
+        </aside>
+        <div class="flex-1 flex flex-col">
+            <div id="chat-empty-state" class="flex-1 flex flex-col items-center justify-center text-gray-500 text-sm {% if chat_threads %}hidden{% endif %}">
+                <i class="fas fa-comments text-3xl mb-3"></i>
+                <p>Select a conversation to start chatting.</p>
+            </div>
+            <div id="chat-message-pane" class="flex-1 flex flex-col {% if not chat_threads %}hidden{% endif %}">
+                <div id="chat-message-list" class="flex-1 overflow-y-auto px-4 py-3 space-y-3 bg-white">
+                    <!-- Messages injected -->
+                </div>
+                <div id="typing-indicator" class="px-4 py-2 text-xs text-gray-500 italic hidden">
+                    <span id="typing-text"></span> is typing...
+                </div>
+                <form id="chat-compose" class="border-t border-gray-100 px-4 py-3 flex items-center gap-2">
+                    {% csrf_token %}
+                    <input id="chat-input" type="text" placeholder="Type a message…" class="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" autocomplete="off">
+                    <button type="submit" class="inline-flex items-center justify-center bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-blue-700 transition disabled:opacity-50">
+                        Send
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ chat_threads|json_script:"chat-threads-data" }}
+{{ chat_messages_map|json_script:"chat-messages-data" }}
+{{ chat_active_thread_id|json_script:"chat-active-thread-id" }}
+
+<script>
+(function() {
+    const chatButton = document.getElementById('chat-toggle');
+    const chatDrawer = document.getElementById('chat-drawer');
+    const chatClose = document.getElementById('chat-close');
+    const threadList = document.getElementById('chat-thread-list');
+    const messageList = document.getElementById('chat-message-list');
+    const messagePane = document.getElementById('chat-message-pane');
+    const emptyState = document.getElementById('chat-empty-state');
+    const composeForm = document.getElementById('chat-compose');
+    const inputField = document.getElementById('chat-input');
+    const titleEl = document.getElementById('chat-active-title');
+
+    const threads = JSON.parse(document.getElementById('chat-threads-data').textContent || '[]');
+    const messagesMap = JSON.parse(document.getElementById('chat-messages-data').textContent || '{}');
+    const activeIdValue = JSON.parse(document.getElementById('chat-active-thread-id').textContent || 'null');
+
+    let activeThreadId = activeIdValue;
+    let socket = null;
+    let typingTimeout = null;
+    let isTyping = false;
+
+    function toggleDrawer(show) {
+        if (show) {
+            chatDrawer.classList.remove('hidden');
+            if (activeThreadId) {
+                connectSocket(activeThreadId);
+                renderMessages();
+            }
+        } else {
+            chatDrawer.classList.add('hidden');
+            if (socket) {
+                socket.close();
+                socket = null;
+            }
+        }
+    }
+
+    function renderThreads() {
+        threadList.innerHTML = '';
+        threads.forEach((thread) => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = `w-full text-left px-4 py-3 text-sm transition ${thread.id === activeThreadId ? 'bg-white font-semibold text-blue-600' : 'hover:bg-white text-gray-700'}`;
+            item.innerHTML = `
+                <div>${thread.display_name}</div>
+                <div class="text-xs text-gray-400 mt-1">${new Date(thread.updated_at).toLocaleString()}</div>
+            `;
+            item.addEventListener('click', () => {
+                if (thread.id === activeThreadId) {
+                    return;
+                }
+                activeThreadId = thread.id;
+                renderThreads();
+                updateActiveTitle();
+                ensureMessagesMapEntry();
+                renderMessages();
+                connectSocket(activeThreadId);
+            });
+            threadList.appendChild(item);
+        });
+        if (!threads.length) {
+            messagePane.classList.add('hidden');
+            emptyState.classList.remove('hidden');
+        } else {
+            emptyState.classList.add('hidden');
+            messagePane.classList.remove('hidden');
+        }
+    }
+
+    function updateActiveTitle() {
+        const active = threads.find((thread) => thread.id === activeThreadId);
+        if (active) {
+            titleEl.textContent = active.display_name;
+        } else {
+            titleEl.textContent = 'Messages';
+        }
+    }
+
+    function ensureMessagesMapEntry() {
+        if (activeThreadId && !messagesMap[String(activeThreadId)]) {
+            messagesMap[String(activeThreadId)] = [];
+        }
+    }
+
+    function renderMessages() {
+        ensureMessagesMapEntry();
+        const messageItems = messagesMap[String(activeThreadId)] || [];
+        messageList.innerHTML = '';
+        messageItems.forEach((msg) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex ${msg.is_self ? 'justify-end' : 'justify-start'}`;
+            wrapper.innerHTML = `
+                <div class="max-w-[75%] px-4 py-2 rounded-2xl text-sm leading-relaxed ${msg.is_self ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-800'}">
+                    <p class="font-semibold text-xs ${msg.is_self ? 'text-blue-100' : 'text-gray-500'} mb-1">${msg.sender_username}</p>
+                    <p>${msg.content}</p>
+                    <p class="text-[10px] opacity-70 mt-2">${new Date(msg.created_at).toLocaleString()}</p>
+                </div>
+            `;
+            messageList.appendChild(wrapper);
+        });
+        messageList.scrollTop = messageList.scrollHeight;
+    }
+
+    function connectSocket(threadId) {
+        if (!threadId) {
+            return;
+        }
+        if (socket) {
+            socket.close();
+        }
+        const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+        socket = new WebSocket(`${protocol}://${window.location.host}/ws/chat/${threadId}/`);
+        socket.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            
+            // Handle typing indicator
+            if (data.type === 'typing') {
+                const typingIndicator = document.getElementById('typing-indicator');
+                const typingText = document.getElementById('typing-text');
+                if (data.typing) {
+                    typingText.textContent = data.username;
+                    typingIndicator.classList.remove('hidden');
+                } else {
+                    typingIndicator.classList.add('hidden');
+                }
+                return;
+            }
+            
+            // Handle regular message
+            const payload = {
+                id: data.id || Date.now(),
+                content: data.content,
+                created_at: data.created_at,
+                sender_username: data.sender_username,
+                is_self: data.sender_username === "{{ request.user.username }}",
+            };
+            ensureMessagesMapEntry();
+            messagesMap[String(threadId)].push(payload);
+            if (threadId === activeThreadId) {
+                renderMessages();
+            }
+        };
+        socket.onopen = () => {
+            inputField.focus();
+        };
+        socket.onerror = () => {
+            console.error('Chat connection error');
+        };
+    }
+
+    function sendMessage(message) {
+        if (!socket || socket.readyState !== WebSocket.OPEN) {
+            return;
+        }
+        socket.send(JSON.stringify({ message }));
+        // Stop typing indicator when message is sent
+        sendTypingIndicator(false);
+    }
+    
+    function sendTypingIndicator(typing) {
+        if (!socket || socket.readyState !== WebSocket.OPEN || !activeThreadId) {
+            return;
+        }
+        socket.send(JSON.stringify({ type: 'typing', typing: typing }));
+        isTyping = typing;
+    }
+
+    chatButton.addEventListener('click', () => {
+        const isHidden = chatDrawer.classList.contains('hidden');
+        toggleDrawer(isHidden);
+    });
+
+    chatClose.addEventListener('click', () => toggleDrawer(false));
+
+    // Typing indicator logic
+    inputField.addEventListener('input', () => {
+        if (!activeThreadId || !socket || socket.readyState !== WebSocket.OPEN) {
+            return;
+        }
+        
+        // Clear existing timeout
+        if (typingTimeout) {
+            clearTimeout(typingTimeout);
+        }
+        
+        // Send typing indicator if not already typing
+        if (!isTyping) {
+            sendTypingIndicator(true);
+        }
+        
+        // Stop typing indicator after 3 seconds of no input
+        typingTimeout = setTimeout(() => {
+            sendTypingIndicator(false);
+        }, 3000);
+    });
+    
+    composeForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const value = inputField.value.trim();
+        if (!value || !activeThreadId) {
+            return;
+        }
+        
+        // Clear typing timeout
+        if (typingTimeout) {
+            clearTimeout(typingTimeout);
+        }
+        
+        sendMessage(value);
+        const payload = {
+            id: Date.now(),
+            content: value,
+            created_at: new Date().toISOString(),
+            sender_username: "{{ request.user.username }}",
+            is_self: true,
+        };
+        ensureMessagesMapEntry();
+        messagesMap[String(activeThreadId)].push(payload);
+        renderMessages();
+        inputField.value = '';
+        inputField.focus();
+    });
+
+    if (threads.length && !activeThreadId) {
+        activeThreadId = threads[0].id;
+    }
+    renderThreads();
+    updateActiveTitle();
+
+    document.addEventListener('click', (event) => {
+        if (!chatDrawer.contains(event.target) && !chatButton.contains(event.target)) {
+            toggleDrawer(false);
+        }
+    });
+})();
+</script>
+{% endif %}
+{% endblock %}

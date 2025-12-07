@@ -1,0 +1,138 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Edit Profile - Nokri{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-purple-600 p-6 text-white">
+            <h1 class="text-2xl font-bold">Edit Your Profile</h1>
+            <p class="text-blue-100">Update your personal and professional information</p>
+        </div>
+        
+        <!-- Form -->
+        <div class="p-6">
+            <form method="post" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+                
+                <!-- Profile Picture -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Profile Picture</label>
+                    <div class="flex items-center space-x-4">
+                        {% if profile.profile_picture %}
+                        <img src="{{ profile.profile_picture.url }}" alt="Current profile picture" class="w-20 h-20 rounded-full object-cover">
+                        {% else %}
+                        <div class="w-20 h-20 bg-gray-300 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user text-gray-600 text-2xl"></i>
+                        </div>
+                        {% endif %}
+                        <input type="file" name="profile_picture" accept="image/*" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                    </div>
+                </div>
+                
+                <!-- User Type -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">I am a:</label>
+                    <div class="flex space-x-4">
+                        <label class="flex items-center">
+                            <input type="radio" name="user_type" value="candidate" {% if profile.user_type == 'candidate' %}checked{% endif %} class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                            <span class="ml-2 text-sm text-gray-900">Job Seeker</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="user_type" value="employer" {% if profile.user_type == 'employer' %}checked{% endif %} class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                            <span class="ml-2 text-sm text-gray-900">Employer</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Personal Information -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="id_phone" class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                        <input type="tel" name="phone" value="{{ form.phone.value|default:'' }}" id="id_phone"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label for="id_location" class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                        <input type="text" name="location" value="{{ form.location.value|default:'' }}" id="id_location"
+                               placeholder="City, Country"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                </div>
+                
+                <!-- Bio -->
+                <div>
+                    <label for="id_bio" class="block text-sm font-medium text-gray-700 mb-2">Bio</label>
+                    <textarea name="bio" id="id_bio" rows="4"
+                              placeholder="Tell us about yourself..."
+                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">{{ form.bio.value|default:'' }}</textarea>
+                </div>
+                
+                <!-- Skills -->
+                <div>
+                    <label for="id_skills" class="block text-sm font-medium text-gray-700 mb-2">Skills</label>
+                    <textarea name="skills" id="id_skills" rows="3"
+                              placeholder="Enter skills separated by commas (e.g., Python, JavaScript, React)"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">{{ form.skills.value|default:'' }}</textarea>
+                </div>
+                
+                <!-- Experience and Education -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="id_experience_years" class="block text-sm font-medium text-gray-700 mb-2">Years of Experience</label>
+                        <input type="number" name="experience_years" value="{{ form.experience_years.value|default:'0' }}" id="id_experience_years" min="0"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label for="id_education" class="block text-sm font-medium text-gray-700 mb-2">Education</label>
+                        <textarea name="education" id="id_education" rows="3"
+                                  placeholder="Your educational background..."
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">{{ form.education.value|default:'' }}</textarea>
+                    </div>
+                </div>
+                
+                <!-- Professional Links -->
+                <div class="space-y-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Professional Links</h3>
+                    
+                    <div>
+                        <label for="id_linkedin_url" class="block text-sm font-medium text-gray-700 mb-2">LinkedIn URL</label>
+                        <input type="url" name="linkedin_url" value="{{ form.linkedin_url.value|default:'' }}" id="id_linkedin_url"
+                               placeholder="https://linkedin.com/in/yourprofile"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label for="id_github_url" class="block text-sm font-medium text-gray-700 mb-2">GitHub URL</label>
+                        <input type="url" name="github_url" value="{{ form.github_url.value|default:'' }}" id="id_github_url"
+                               placeholder="https://github.com/yourusername"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label for="id_portfolio_url" class="block text-sm font-medium text-gray-700 mb-2">Portfolio Website</label>
+                        <input type="url" name="portfolio_url" value="{{ form.portfolio_url.value|default:'' }}" id="id_portfolio_url"
+                               placeholder="https://yourportfolio.com"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex space-x-4 pt-6 border-t border-gray-200">
+                    <button type="submit" class="flex-1 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition duration-300 font-medium">
+                        <i class="fas fa-save mr-2"></i>
+                        Save Changes
+                    </button>
+                    <a href="{% url 'users:profile' %}" class="flex-1 bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition duration-300 font-medium text-center">
+                        <i class="fas fa-times mr-2"></i>
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

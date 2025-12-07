@@ -1,0 +1,188 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ company.name }} - Nokri{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <!-- Header -->
+  <div class="bg-white rounded-lg shadow-md p-6 sm:p-8 mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6">
+      <!-- Left Info -->
+      <div class="flex flex-col sm:flex-row sm:items-start gap-6">
+        {% if company.logo %}
+          <img src="{{ company.logo.url }}" alt="{{ company.name }}" class="w-24 h-24 sm:w-28 sm:h-28 rounded-lg object-cover">
+        {% else %}
+          <div class="w-24 h-24 bg-gray-300 rounded-lg flex items-center justify-center">
+            <i class="fas fa-building text-gray-600 text-3xl"></i>
+          </div>
+        {% endif %}
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">{{ company.name }}</h1>
+          {% if company.industry %}
+          <p class="text-gray-600 mb-2 text-base sm:text-lg">{{ company.industry }}</p>
+          {% endif %}
+          <div class="flex flex-wrap items-center gap-4 text-sm text-gray-600">
+            {% if company.size %}
+              <div class="flex items-center">
+                <i class="fas fa-users mr-2"></i>{{ company.size }} employees
+              </div>
+            {% endif %}
+            {% if company.website %}
+              <div class="flex items-center">
+                <i class="fas fa-globe mr-2"></i>
+                <a href="{{ company.website }}" target="_blank" class="text-blue-600 hover:underline">Website</a>
+              </div>
+            {% endif %}
+            {% if company.email %}
+              <div class="flex items-center">
+                <i class="fas fa-envelope mr-2"></i>{{ company.email }}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <!-- Right Info -->
+      <div class="text-left sm:text-right">
+        <div class="bg-blue-100 text-blue-800 px-4 py-2 rounded-lg mb-3 inline-block">
+          <span class="font-semibold">{{ jobs.count }}</span> Open Positions
+        </div>
+        <a href="#jobs" class="block sm:inline-block bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700 text-center">
+          View All Jobs
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Left Section -->
+    <div class="lg:col-span-2 space-y-6">
+      <!-- About -->
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <h2 class="text-xl sm:text-2xl font-bold mb-4">About {{ company.name }}</h2>
+        <p class="text-gray-700 leading-relaxed">{{ company.description|linebreaks }}</p>
+      </div>
+
+      <!-- Details -->
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <h2 class="text-xl sm:text-2xl font-bold mb-4">Company Information</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-gray-700">
+          {% if company.founded_year %}
+          <div>
+            <h3 class="font-semibold">Founded</h3>
+            <p>{{ company.founded_year }}</p>
+          </div>
+          {% endif %}
+          {% if company.size %}
+          <div>
+            <h3 class="font-semibold">Company Size</h3>
+            <p>{{ company.size }} employees</p>
+          </div>
+          {% endif %}
+          {% if company.industry %}
+          <div>
+            <h3 class="font-semibold">Industry</h3>
+            <p>{{ company.industry }}</p>
+          </div>
+          {% endif %}
+          {% if company.address %}
+          <div>
+            <h3 class="font-semibold">Address</h3>
+            <p>{{ company.address }}</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Contact -->
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <h2 class="text-xl sm:text-2xl font-bold mb-4">Contact Information</h2>
+        <div class="space-y-4">
+          {% if company.email %}
+          <div class="flex items-center">
+            <i class="fas fa-envelope text-blue-600 mr-3"></i>
+            <a href="mailto:{{ company.email }}" class="text-blue-600 hover:underline">{{ company.email }}</a>
+          </div>
+          {% endif %}
+          {% if company.phone %}
+          <div class="flex items-center">
+            <i class="fas fa-phone text-blue-600 mr-3"></i>
+            <a href="tel:{{ company.phone }}" class="text-blue-600 hover:underline">{{ company.phone }}</a>
+          </div>
+          {% endif %}
+          {% if company.website %}
+          <div class="flex items-center">
+            <i class="fas fa-globe text-blue-600 mr-3"></i>
+            <a href="{{ company.website }}" target="_blank" class="text-blue-600 hover:underline">Visit Website</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <div class="space-y-6">
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold mb-4">Quick Stats</h3>
+        <div class="space-y-3 text-gray-700">
+          <div class="flex justify-between"><span>Open Positions</span><span class="font-semibold text-blue-600">{{ jobs.count }}</span></div>
+          {% if company.size %}
+          <div class="flex justify-between"><span>Company Size</span><span>{{ company.size }}</span></div>
+          {% endif %}
+          {% if company.founded_year %}
+          <div class="flex justify-between"><span>Founded</span><span>{{ company.founded_year }}</span></div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow-md p-6 space-y-3">
+        <a href="#jobs" class="block w-full bg-blue-600 text-white px-4 py-3 rounded-lg text-center hover:bg-blue-700 transition">
+          <i class="fas fa-briefcase mr-2"></i>View All Jobs
+        </a>
+        {% if company.website %}
+        <a href="{{ company.website }}" target="_blank" class="block w-full bg-gray-600 text-white px-4 py-3 rounded-lg text-center hover:bg-gray-700">
+          <i class="fas fa-globe mr-2"></i>Visit Website
+        </a>
+        {% endif %}
+        {% if company.email %}
+        <a href="mailto:{{ company.email }}" class="block w-full bg-green-600 text-white px-4 py-3 rounded-lg text-center hover:bg-green-700">
+          <i class="fas fa-envelope mr-2"></i>Contact Company
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Jobs Section -->
+  <div id="jobs" class="mt-12">
+    <h2 class="text-2xl font-bold mb-6">Open Positions at {{ company.name }}</h2>
+    {% if jobs %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for job in jobs %}
+      <div class="bg-white rounded-lg shadow hover:shadow-lg transition overflow-hidden">
+        <div class="p-6 flex flex-col justify-between h-full">
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900 mb-2 hover:text-blue-600">
+              <a href="{% url 'jobs:job_detail' job.pk %}">{{ job.title }}</a>
+            </h3>
+            <p class="text-gray-600 text-sm mb-1"><i class="fas fa-map-marker-alt mr-1"></i>{{ job.location }}</p>
+            <p class="text-gray-600 text-sm mb-2"><i class="fas fa-clock mr-1"></i>{{ job.job_type.name }}</p>
+            <p class="text-gray-700 text-sm mb-3 line-clamp-2">{{ job.description|truncatewords:20 }}</p>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-gray-500">{{ job.created_at|timesince }} ago</span>
+            <a href="{% url 'jobs:job_detail' job.pk %}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 text-xs font-medium">Apply Now</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white p-8 text-center rounded-lg shadow">
+      <i class="fas fa-briefcase text-6xl text-gray-300 mb-4"></i>
+      <h3 class="text-xl font-semibold mb-2">No Open Positions</h3>
+      <p class="text-gray-600">This company doesn't have any open positions right now.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

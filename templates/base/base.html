@@ -1,0 +1,233 @@
+{% load static %}
+{% load user_extras %}
+<!DOCTYPE html>
+<html lang="en">
+<head> 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Nokri - Your Dream Job is Waiting{% endblock %}</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Gradient & Hero Styling */
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .hero-bg {
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)),
+                        url('https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=2069&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Hamburger Animation */
+        .bar { width:24px; height:2px; background-color:#1f2937; border-radius:2px; transition:all 0.4s ease; }
+        .bar:nth-child(1){ transform-origin: top left; }
+        .bar:nth-child(3){ transform-origin: bottom left; }
+        .active .bar:nth-child(1){ transform: rotate(45deg) translateY(5px); }
+        .active .bar:nth-child(2){ opacity:0; transform: translateX(10px); }
+        .active .bar:nth-child(3){ transform: rotate(-45deg) translateY(-5px); }
+
+        /* Mobile menu animation */
+        #mobile-menu { transition: all 0.4s ease; opacity: 0; transform: translateY(-20px); backdrop-filter: blur(12px); background-color: rgba(255,255,255,0.8); }
+        #mobile-menu.show { opacity:1; transform:translateY(0); }
+
+        /* Hover style */
+        .nav-link { transition: color 0.3s ease; }
+        .nav-link:hover { color:#2563eb; }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+<!-- Navbar -->
+<nav class="bg-white/80 backdrop-blur-md shadow-lg sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            
+            <!-- Logo -->
+            <a href="{% url 'jobs:home' %}" class="flex items-center">
+                <div class="w-8 h-8 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-briefcase text-white text-sm"></i>
+                </div>
+                <span class="ml-2 text-xl font-bold text-gray-800">Nokri</span>
+            </a>
+
+            <!-- Middle Links -->
+            <div class="hidden md:flex items-center space-x-8">
+                {% user_type user as current_user_type_nav %}
+                <a href="{% url 'jobs:home' %}" class="nav-link font-medium text-gray-700">Home</a>
+                <a href="{% url 'jobs:job_list' %}" class="nav-link font-medium text-gray-700">Jobs</a>
+                {% if not user.is_authenticated or current_user_type_nav != 'employer' %}
+                    <a href="{% url 'jobs:company_list' %}" class="nav-link font-medium text-gray-700">Companies</a>
+                {% endif %}
+                {% if not user.is_authenticated or current_user_type_nav != 'candidate' %}
+                    <a href="{% url 'users:candidate_list' %}" class="nav-link font-medium text-gray-700">Candidates</a>
+                {% endif %}
+            </div>
+
+            <!-- Right Buttons -->
+            <div class="hidden md:flex items-center space-x-4">
+                {% if user.is_authenticated %}
+                    {% user_type user as current_user_type %}
+                    <span class="text-gray-700">Hi, {{ user.username }}</span>
+                    <a href="{% url 'users:profile' %}" class="nav-link font-medium text-gray-700">Dashboard</a>
+                    {% if current_user_type == 'employer' %}
+                        <a href="{% url 'jobs:post_job' %}" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition">
+                            <i class="fas fa-plus mr-1"></i> Post Job
+                        </a>
+                    {% endif %}
+                    <form action="{% url 'users:logout' %}" method="post" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 transition">
+                            Logout
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'users:login' %}" class="nav-link font-medium text-gray-700">Login</a>
+                    <a href="{% url 'users:register' %}" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">Register</a>
+                {% endif %}
+            </div>
+
+            <!-- Hamburger -->
+            <button id="menu-btn" class="md:hidden flex flex-col justify-between h-5 focus:outline-none">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden flex-col md:hidden border-t mt-2 rounded-lg shadow-lg backdrop-blur-lg">
+            {% user_type user as current_user_type_nav_mobile %}
+            <a href="{% url 'jobs:home' %}" class="block px-4 py-2 hover:bg-gray-100">Home</a>
+            <a href="{% url 'jobs:job_list' %}" class="block px-4 py-2 hover:bg-gray-100">Jobs</a>
+            {% if not user.is_authenticated or current_user_type_nav_mobile != 'employer' %}
+                <a href="{% url 'jobs:company_list' %}" class="block px-4 py-2 hover:bg-gray-100">Companies</a>
+            {% endif %}
+            {% if not user.is_authenticated or current_user_type_nav_mobile != 'candidate' %}
+                <a href="{% url 'users:candidate_list' %}" class="block px-4 py-2 hover:bg-gray-100">Candidates</a>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                {% user_type user as current_user_type %}
+                <a href="#" class="block px-4 py-2">Hi, {{ user.username }}</a>
+                <a href="{% url 'users:profile' %}" class="block px-4 py-2 hover:bg-gray-100">Dashboard</a>
+                <form action="{% url 'users:logout' %}" method="post" class="block px-4 py-2">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full text-left bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700">
+                        Logout
+                    </button>
+                </form>
+
+                {% if current_user_type == 'employer' %}
+                    <a href="{% url 'jobs:post_job' %}" class="block px-4 py-2 bg-green-600 text-white hover:bg-green-700">
+                        Post Job
+                    </a>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'users:login' %}" class="block px-4 py-2 hover:bg-gray-100">Login</a>
+                <a href="{% url 'users:register' %}" class="block px-4 py-2 bg-blue-600 text-white hover:bg-blue-700">Register</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- Main -->
+<main>{% block content %}{% endblock %}</main>
+
+{% if messages %}
+<div id="toast-wrapper" class="fixed top-6 right-6 z-[60] space-y-3 max-w-sm">
+    {% for message in messages %}
+    <div class="toast-item flex items-start gap-3 p-4 rounded-2xl shadow-lg border bg-white {% if message.tags == 'error' %}border-red-200{% elif message.tags == 'warning' %}border-yellow-200{% elif message.tags == 'success' %}border-green-200{% else %}border-blue-200{% endif %}">
+        <span class="mt-0.5">
+            {% if message.tags == 'error' %}
+                <i class="fas fa-times-circle text-red-500"></i>
+            {% elif message.tags == 'warning' %}
+                <i class="fas fa-exclamation-triangle text-yellow-500"></i>
+            {% elif message.tags == 'success' %}
+                <i class="fas fa-check-circle text-green-500"></i>
+            {% else %}
+                <i class="fas fa-info-circle text-blue-500"></i>
+            {% endif %}
+        </span>
+        <div class="text-sm text-gray-700 leading-relaxed">
+            {{ message }}
+        </div>
+        <button class="ml-auto text-gray-400 hover:text-gray-600 transition" aria-label="Dismiss">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Footer -->
+<footer class="bg-gray-800 text-white mt-16">
+    <div class="max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="md:col-span-2">
+            <div class="flex items-center mb-3">
+                <div class="w-8 h-8 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-briefcase text-white text-sm"></i>
+                </div>
+                <span class="ml-2 text-xl font-bold">Nokri</span>
+            </div>
+            <p class="text-gray-400 mb-3">Find your dream job today. Connect with top employers and grow your career.</p>
+            <div class="flex space-x-4">
+                <i class="fab fa-facebook text-gray-400 hover:text-white"></i>
+                <i class="fab fa-twitter text-gray-400 hover:text-white"></i>
+                <i class="fab fa-linkedin text-gray-400 hover:text-white"></i>
+            </div>
+        </div>
+        <div>
+            <h3 class="font-semibold mb-3">Quick Links</h3>
+            <ul class="space-y-2 text-gray-400 text-sm">
+                <li><a href="{% url 'jobs:home' %}" class="hover:text-white">Home</a></li>
+                <li><a href="{% url 'jobs:job_list' %}" class="hover:text-white">Jobs</a></li>
+                <li><a href="{% url 'jobs:company_list' %}" class="hover:text-white">Companies</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="text-center border-t border-gray-700 py-4 text-gray-400 text-sm">
+        &copy; 2025 Nokri. All rights reserved.
+    </div>
+</footer>
+
+<!-- Script -->
+<script>
+const menuBtn = document.getElementById('menu-btn');
+const mobileMenu = document.getElementById('mobile-menu');
+
+menuBtn.addEventListener('click', () => {
+    menuBtn.classList.toggle('active');
+    if (mobileMenu.classList.contains('hidden')) {
+        mobileMenu.classList.remove('hidden');
+        setTimeout(() => mobileMenu.classList.add('show'), 10);
+    } else {
+        mobileMenu.classList.remove('show');
+        setTimeout(() => mobileMenu.classList.add('hidden'), 400);
+    }
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const toasts = document.querySelectorAll('#toast-wrapper .toast-item');
+    toasts.forEach((toast, index) => {
+        const closeBtn = toast.querySelector('button');
+        const hide = () => {
+            toast.classList.add('opacity-0', 'translate-x-4');
+            setTimeout(() => toast.remove(), 200);
+        };
+        if (closeBtn) {
+            closeBtn.addEventListener('click', hide);
+        }
+        setTimeout(hide, 5000 + index * 500);
+    });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Companies - Nokri{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-4">Companies</h1>
+        <p class="text-gray-600">Discover top companies and their job opportunities</p>
+    </div>
+    
+    <!-- Search Bar -->
+    <div class="mb-8">
+        <form method="GET" action="{% url 'jobs:company_list' %}" class="max-w-2xl">
+            <div class="flex gap-4">
+                <input type="text" name="search" value="{{ search_query }}" 
+                       placeholder="Search companies..." 
+                       class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <button type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition duration-300">
+                    <i class="fas fa-search mr-2"></i>Search
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Companies Grid -->
+    {% if page_obj %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            {% for company in page_obj %}
+            <a href="{% url 'jobs:company_detail' company.pk %}" class="bg-white rounded-lg shadow-md hover:shadow-lg transition duration-300 overflow-hidden block group cursor-pointer">
+                <div class="p-6">
+                    <!-- Company Logo and Basic Info -->
+                    <div class="flex items-center mb-4">
+                        {% if company.logo %}
+                        <img src="{{ company.logo.url }}" alt="{{ company.name }}" class="w-16 h-16 rounded-lg object-cover mr-4">
+                        {% else %}
+                        <div class="w-16 h-16 bg-gray-300 rounded-lg flex items-center justify-center mr-4">
+                            <i class="fas fa-building text-gray-600 text-2xl"></i>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="flex-1">
+                            <h3 class="text-xl font-semibold text-gray-900 mb-1 group-hover:text-blue-600 transition duration-300">
+                                {{ company.name }}
+                            </h3>
+                            {% if company.industry %}
+                            <p class="text-gray-600 text-sm">{{ company.industry }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Company Description -->
+                    <p class="text-gray-700 text-sm mb-4 line-clamp-3">
+                        {{ company.description|truncatewords:20 }}
+                    </p>
+                    
+                    <!-- Company Stats -->
+                    <div class="grid grid-cols-2 gap-4 mb-4 text-sm">
+                        {% if company.size %}
+                        <div class="flex items-center">
+                            <i class="fas fa-users text-gray-500 mr-2"></i>
+                            <span class="text-gray-600">{{ company.size }} employees</span>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="flex items-center">
+                            <i class="fas fa-briefcase text-gray-500 mr-2"></i>
+                            <span class="text-gray-600">{{ company.jobs.count }} jobs</span>
+                        </div>
+                    </div>
+                    
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="flex justify-center">
+            <nav class="flex items-center space-x-2">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+                   class="px-3 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition duration-300">
+                    Previous
+                </a>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <span class="px-3 py-2 bg-blue-600 text-white rounded-md">{{ num }}</span>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <a href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+                       class="px-3 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition duration-300">
+                        {{ num }}
+                    </a>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+                   class="px-3 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition duration-300">
+                    Next
+                </a>
+                {% endif %}
+            </nav>
+        </div>
+        {% endif %}
+    {% else %}
+    
+        <!-- No Companies Found -->
+        <div class="text-center py-12">
+            <i class="fas fa-building text-6xl text-gray-300 mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">No companies found</h3>
+            <p class="text-gray-600 mb-4">Try adjusting your search criteria</p>
+            <a href="{% url 'jobs:company_list' %}" class="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition duration-300">
+                View All Companies
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

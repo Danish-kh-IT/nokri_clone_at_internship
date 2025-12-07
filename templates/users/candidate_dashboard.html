@@ -1,0 +1,146 @@
+{% extends "base/base.html" %}
+{% load user_extras %}
+
+{% block title %}Candidate Dashboard · Nokri{% endblock %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto px-4 py-10 space-y-8">
+  <header class="bg-white shadow-sm rounded-3xl p-6 md:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+    <div class="flex items-center gap-4">
+      {% if profile.profile_picture %}
+        <img src="{{ profile.profile_picture.url }}" class="w-20 h-20 rounded-2xl object-cover" alt="{{ request.user.get_full_name }}">
+      {% else %}
+        <div class="w-20 h-20 rounded-2xl bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center text-white text-2xl font-semibold">
+          {{ request.user.first_name|first|default:request.user.username|first }}
+        </div>
+      {% endif %}
+      <div>
+        <p class="text-sm uppercase tracking-wide text-blue-600 font-semibold">Welcome back</p>
+        <h1 class="text-2xl md:text-3xl font-bold text-gray-900">
+          {{ request.user.get_full_name|default:request.user.username }}
+        </h1>
+        <p class="text-sm text-gray-500 mt-1">Keep an eye on your applications and conversations.</p>
+      </div>
+    </div>
+    <a href="{% url 'users:edit_profile' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition">
+      Edit Profile
+    </a>
+  </header>
+
+  <section class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <div class="bg-white rounded-3xl p-5 shadow-sm">
+      <p class="text-sm text-gray-500">Applications</p>
+      <h2 class="text-2xl font-semibold text-gray-900">{{ stats.total_applications }}</h2>
+      <p class="text-xs text-gray-400 mt-1">Total jobs you've applied to</p>
+    </div>
+    <div class="bg-white rounded-3xl p-5 shadow-sm">
+      <p class="text-sm text-gray-500">Pending review</p>
+      <h2 class="text-2xl font-semibold text-gray-900">{{ stats.pending_applications }}</h2>
+      <p class="text-xs text-gray-400 mt-1">Employers yet to respond</p>
+    </div>
+    <div class="bg-white rounded-3xl p-5 shadow-sm">
+      <p class="text-sm text-gray-500">Interviews</p>
+      <h2 class="text-2xl font-semibold text-gray-900">{{ stats.interviews }}</h2>
+      <p class="text-xs text-gray-400 mt-1">Upcoming or scheduled interviews</p>
+    </div>
+    <div class="bg-white rounded-3xl p-5 shadow-sm">
+      <p class="text-sm text-gray-500">Saved jobs</p>
+      <h2 class="text-2xl font-semibold text-gray-900">{{ stats.saved_jobs }}</h2>
+      <p class="text-xs text-gray-400 mt-1">Jobs bookmarked for later</p>
+    </div>
+  </section>
+
+  <section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+    <div class="xl:col-span-2 bg-white rounded-3xl shadow-sm">
+      <div class="flex items-center justify-between px-6 py-5 border-b border-gray-100">
+        <h2 class="text-lg font-semibold text-gray-900">Recent Applications</h2>
+        <a href="{% url 'jobs:my_applications' %}" class="text-sm text-blue-600 hover:text-blue-700 font-medium">View all</a>
+      </div>
+      <div class="divide-y divide-gray-100">
+        {% for application in applications|slice:":6" %}
+          <div class="px-6 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900">{{ application.job.title }}</h3>
+              <p class="text-sm text-gray-500">
+                {{ application.job.company.name }} • Applied {{ application.applied_at|timesince }} ago
+              </p>
+              <div class="mt-2 flex flex-wrap gap-2 items-center text-xs uppercase tracking-wide">
+                <span class="px-3 py-1 rounded-full
+                  {% if application.status == 'accepted' %}bg-green-100 text-green-700
+                  {% elif application.status == 'interview' %}bg-blue-100 text-blue-700
+                  {% elif application.status == 'rejected' %}bg-red-100 text-red-700
+                  {% else %}bg-gray-100 text-gray-600{% endif %}
+                ">
+                  {{ application.get_status_display }}
+                </span>
+                {% if application.job.is_remote %}
+                  <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-700">Remote</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <a href="{% url 'jobs:job_detail' application.job.id %}" class="px-4 py-2 rounded-xl border border-gray-200 text-gray-700 text-sm font-medium hover:border-gray-300">
+                View Job
+              </a>
+              <a href="{% url 'chat:start' application.job.company.user.id %}" class="inline-flex items-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition">
+                Message Recruiter
+              </a>
+            </div>
+          </div>
+        {% empty %}
+          <div class="px-6 py-10 text-center text-gray-500">
+            You haven't applied to any jobs yet. Start exploring opportunities!
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="space-y-6">
+      <div class="bg-white rounded-3xl shadow-sm overflow-hidden">
+        <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-lg font-semibold text-gray-900">Saved Jobs</h3>
+          <a href="{% url 'jobs:saved_jobs' %}" class="text-sm text-blue-600 hover:text-blue-700 font-medium">Manage</a>
+        </div>
+        <div class="divide-y divide-gray-100">
+          {% for saved in saved_jobs %}
+            <div class="px-6 py-4">
+              <p class="text-sm text-gray-500">{{ saved.saved_at|timesince }} ago</p>
+              <h4 class="text-base font-semibold text-gray-900 mt-1">{{ saved.job.title }}</h4>
+              <p class="text-sm text-gray-500">{{ saved.job.company.name }}</p>
+              <a href="{% url 'jobs:job_detail' saved.job.id %}" class="text-sm text-blue-600 hover:text-blue-700 font-medium mt-2 inline-block">View job →</a>
+            </div>
+          {% empty %}
+            <div class="px-6 py-8 text-center text-gray-500">
+              Save interesting jobs to review them later.
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-sm overflow-hidden">
+        <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-lg font-semibold text-gray-900">Recent Chats</h3>
+          <a href="{% url 'chat:inbox' %}" class="text-sm text-blue-600 hover:text-blue-700 font-medium">Open inbox</a>
+        </div>
+        <div class="divide-y divide-gray-100">
+          {% for thread in chat_threads %}
+            {% other_chat_participant thread request.user as other %}
+            {% if other %}
+              <a href="{% url 'chat:conversation' thread.id %}" class="block px-6 py-4 hover:bg-gray-50 transition">
+                <p class="text-sm text-gray-500">Chat with</p>
+                <p class="text-base font-semibold text-gray-900">{{ other.get_full_name|default:other.username }}</p>
+                <p class="text-xs text-gray-400 mt-1">Updated {{ thread.updated_at|timesince }} ago</p>
+              </a>
+            {% endif %}
+          {% empty %}
+            <div class="px-6 py-8 text-center text-gray-500">
+              No conversations yet. Reach out to recruiters to stand out.
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </aside>
+  </section>
+</section>
+{% endblock %}
+

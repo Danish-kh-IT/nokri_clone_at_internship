@@ -1,0 +1,220 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Jobs - Nokri{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col lg:flex-row gap-8">
+        
+        <!-- Filters Sidebar -->
+        <div class="lg:w-1/4">
+            <div class="bg-white rounded-lg shadow-md p-6 sticky top-24">
+                <h3 class="text-lg font-semibold text-gray-900 mb-6">Filter Jobs</h3>
+
+                <form method="GET" action="{% url 'jobs:job_list' %}">
+                    
+                    <!-- Search -->
+                    <div class="mb-5">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Search</label>
+                        <input type="text" name="search" value="{{ search_query }}" placeholder="Job title, company..."
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+
+                    <!-- Category -->
+                    <div class="mb-5">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                        <select name="category"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">All Categories</option>
+                            {% for category in categories %}
+                            <option value="{{ category.name }}" {% if selected_category == category.name %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="mb-5">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                        <select name="location"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">All Locations</option>
+                            {% for location in locations %}
+                            <option value="{{ location.city }}" {% if selected_location == location.city %}selected{% endif %}>
+                                {{ location }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Job Type -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Job Type</label>
+                        <select name="job_type"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">All Types</option>
+                            {% for job_type in job_types %}
+                            <option value="{{ job_type.name }}" {% if selected_job_type == job_type.name %}selected{% endif %}>
+                                {{ job_type.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Buttons -->
+                    <button type="submit"
+                        class="w-full bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300">
+                        Apply Filters
+                    </button>
+
+                    <a href="{% url 'jobs:job_list' %}"
+                        class="block w-full text-center mt-3 text-gray-600 hover:text-blue-600">
+                        Clear Filters
+                    </a>
+                </form>
+            </div>
+        </div>
+
+        <!-- Job Listings -->
+        <div class="lg:w-3/4">
+            <!-- Results Header -->
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold text-gray-900 mb-2">
+                    {% if search_query %}
+                        Search Results for "<span class="text-blue-600">{{ search_query }}</span>"
+                    {% else %}
+                        All Jobs
+                    {% endif %}
+                </h1>
+                <p class="text-gray-600">{{ page_obj.paginator.count }} jobs found</p>
+            </div>
+
+            <!-- Jobs Grid -->
+            {% if page_obj %}
+            <div class="space-y-5">
+                {% for job in page_obj %}
+                <div
+                    class="bg-white rounded-lg shadow-md hover:shadow-lg transition duration-300 overflow-hidden 
+                    {% if job.is_featured == 'featured' %}border-l-4 border-blue-500{% elif job.is_featured == 'urgent' %}border-l-4 border-red-500{% elif job.is_featured == 'private' %}border-l-4 border-green-500{% endif %}">
+                    
+                    <div class="p-6">
+                        <div class="flex flex-col md:flex-row justify-between gap-4">
+                            <div class="flex items-start gap-4 w-full md:w-3/4">
+                                {% if job.company.logo %}
+                                <img src="{{ job.company.logo.url }}" alt="{{ job.company.name }}"
+                                    class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+                                {% else %}
+                                <div class="w-16 h-16 bg-gray-300 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-building text-gray-600 text-xl"></i>
+                                </div>
+                                {% endif %}
+
+                                <div class="flex-1">
+                                    <h3 class="text-xl font-semibold text-gray-900 mb-1">
+                                        <a href="{% url 'jobs:job_detail' job.pk %}" class="hover:text-blue-600">
+                                            {{ job.title }}
+                                        </a>
+                                    </h3>
+                                    <p class="text-gray-600 mb-3">{{ job.company.name }}</p>
+
+                                    <div class="flex flex-wrap items-center gap-4 text-sm text-gray-600 mb-3">
+                                        <div class="flex items-center gap-1">
+                                            <i class="fas fa-map-marker-alt"></i> {{ job.location }}
+                                        </div>
+                                        <div class="flex items-center gap-1">
+                                            <i class="fas fa-briefcase"></i> {{ job.category.name }}
+                                        </div>
+                                        <div class="flex items-center gap-1">
+                                            <i class="fas fa-clock"></i> {{ job.job_type.name }}
+                                        </div>
+                                        {% if job.salary_min %}
+                                        <div class="flex items-center gap-1">
+                                            <i class="fas fa-dollar-sign"></i>
+                                            ${{ job.salary_min|floatformat:0 }}
+                                            {% if job.salary_max %} - ${{ job.salary_max|floatformat:0 }}{% endif %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <p class="text-gray-700 text-sm line-clamp-2 leading-relaxed">
+                                        {{ job.description|truncatewords:25 }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col items-end gap-3 w-full md:w-auto">
+                                <div class="flex gap-2 flex-wrap justify-end">
+                                    {% if job.is_featured == 'featured' %}
+                                    <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">Featured</span>
+                                    {% elif job.is_featured == 'urgent' %}
+                                    <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded">Urgent</span>
+                                    {% elif job.is_featured == 'private' %}
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">Private</span>
+                                    {% endif %}
+                                    {% if job.is_recent %}
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">New</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="text-right">
+                                    <p class="text-sm text-gray-500">{{ job.created_at|timesince }} ago</p>
+                                    <a href="{% url 'jobs:job_detail' job.pk %}"
+                                        class="inline-flex items-center justify-center bg-blue-600 text-white px-5 py-2 rounded-lg shadow-md hover:bg-blue-700 hover:shadow-lg transition duration-300 ease-in-out text-sm font-medium mt-2">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <div class="mt-8 flex justify-center">
+                <nav class="flex items-center space-x-2 flex-wrap justify-center">
+                    {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}"
+                        class="px-3 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition duration-300">
+                        Previous
+                    </a>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <span class="px-3 py-2 bg-blue-600 text-white rounded-md">{{ num }}</span>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <a href="?page={{ num }}"
+                            class="px-3 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition duration-300">
+                            {{ num }}
+                        </a>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}"
+                        class="px-3 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition duration-300">
+                        Next
+                    </a>
+                    {% endif %}
+                </nav>
+            </div>
+            {% endif %}
+            {% else %}
+            <!-- No Jobs Found -->
+            <div class="text-center py-12">
+                <i class="fas fa-search text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">No jobs found</h3>
+                <p class="text-gray-600 mb-4 leading-relaxed">Try adjusting your search criteria or filters to find relevant jobs.</p>
+                <a href="{% url 'jobs:job_list' %}"
+                    class="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition duration-300">
+                    View All Jobs
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
