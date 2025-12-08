@@ -205,8 +205,6 @@ The `populate_data` command creates:
 
 This project is for educational purposes and is inspired by the Nokri job portal.
 
-## Screenshots
-
 The application features:
 - Modern, responsive design
 - Hero section with job search
